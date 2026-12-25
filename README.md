@@ -92,11 +92,16 @@ git submodule update --init
 
 ## 5. Make a release
 
-This makes one file that contains everything, so nobody needs to install .NET to use it. Run the
-command on one line, in the folder of Fandro3. The result is in the folder `publish`, which Git
-ignores.
+GitHub makes the releases: after pushing a version tag such as `v3.0.0`, it runs the tests, builds
+Fandro3 for Windows and the Mac, and puts both in a draft release. See
+[release.yml](.github/workflows/release.yml).
+
+You can also make one yourself, in the folder of Fandro3. The result contains everything, so nobody
+needs to install .NET to use it. It is in the folder `publish`, which Git ignores.
 
 ### Windows
+
+Run this on one line:
 
 ```
 dotnet publish src/Fandro.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish/win-x64
@@ -110,15 +115,11 @@ debugging, so leave them out when you give the app to somebody.
 Do this on a Mac:
 
 ```
-dotnet publish src/Fandro.App -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish/osx-arm64
-./publish/osx-arm64/Fandro
+bash build/make-mac-app.sh
 ```
 
-This is for a Mac with Apple Silicon. For an Intel Mac, use `osx-x64` instead of `osx-arm64`
-everywhere.
-
-The result is a bare program and not a `Fandro.app` yet. It has no icon, and a double-click in Finder
-also opens a Terminal window.
+This makes `Fandro.app` for a Mac with Apple Silicon, in `publish/mac/zip`. Drag it to Applications.
+There is also a zip file in `publish/mac`, to give to somebody else.
 
 ### Warnings after downloading
 

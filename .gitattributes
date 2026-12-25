@@ -1,1 +1,4 @@
 * text=auto
+# a Mac can only run a script with these line endings
+*.sh text eol=lf
+*.icns binary
