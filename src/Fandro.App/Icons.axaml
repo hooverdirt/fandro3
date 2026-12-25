@@ -1,0 +1,29 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- All icons are drawn on a field of 16 by 16. -->
+  <StreamGeometry x:Key="ClearLinesIcon">M8,3.5 H15 M2,8 H15 M2,12.5 H15</StreamGeometry>
+  <StreamGeometry x:Key="ClearCrossIcon">M1.5,1.5 L5.5,5.5 M5.5,1.5 L1.5,5.5</StreamGeometry>
+  <StreamGeometry x:Key="CutIcon">M4,1.5 L10.6,10.6 M12,1.5 L5.4,10.6 M6.2,12.4 A2,2 0 1 1 2.2,12.4 A2,2 0 1 1 6.2,12.4 M13.8,12.4 A2,2 0 1 1 9.8,12.4 A2,2 0 1 1 13.8,12.4</StreamGeometry>
+  <StreamGeometry x:Key="CopyIcon">M5.5,4.5 H13.5 V14.5 H5.5 Z M10.5,4.5 V1.5 H2.5 V11.5 H5.5</StreamGeometry>
+  <StreamGeometry x:Key="PasteIcon">M5.5,3 H3 V14.5 H13 V3 H10.5 M5.5,1.5 H10.5 V4.5 H5.5 Z M5.5,8 H10.5 M5.5,11 H10.5</StreamGeometry>
+  <StreamGeometry x:Key="StartIcon">M4,2 L13.5,8 L4,14 Z</StreamGeometry>
+  <StreamGeometry x:Key="StopIcon">M3.5,3.5 H12.5 V12.5 H3.5 Z</StreamGeometry>
+  <StreamGeometry x:Key="FolderIcon">M1.5,13.5 V2.5 H6 L7.5,4.5 H14.5 V13.5 Z M1.5,6.5 H14.5</StreamGeometry>
+  <StreamGeometry x:Key="ListIcon">M1.5,3.5 H3.5 M6,3.5 H14.5 M1.5,8 H3.5 M6,8 H14.5 M1.5,12.5 H3.5 M6,12.5 H14.5</StreamGeometry>
+  <StreamGeometry x:Key="StarIcon">M8,1.5 L10,5.9 L14.8,6.4 L11.2,9.6 L12.2,14.3 L8,11.9 L3.8,14.3 L4.8,9.6 L1.2,6.4 L6,5.9 Z</StreamGeometry>
+  <StreamGeometry x:Key="AddIcon">M8,2.5 V13.5 M2.5,8 H13.5</StreamGeometry>
+  <StreamGeometry x:Key="EnterIcon">M13.5,3 V9 H3 M6.5,5.5 L3,9 L6.5,12.5</StreamGeometry>
+  <StreamGeometry x:Key="RemoveIcon">M2.5,8 H13.5</StreamGeometry>
+  <StreamGeometry x:Key="RemoveFilterIcon">M3.5,3.5 L12.5,12.5 M12.5,3.5 L3.5,12.5</StreamGeometry>
+  <StreamGeometry x:Key="UpIcon">M8,13.5 V2.5 M3.5,7 L8,2.5 L12.5,7</StreamGeometry>
+  <StreamGeometry x:Key="DownIcon">M8,2.5 V13.5 M3.5,9 L8,13.5 L12.5,9</StreamGeometry>
+  <StreamGeometry x:Key="DocumentIcon">M3.5,1.5 H9.5 L12.5,4.5 V14.5 H3.5 Z M9.5,1.5 V4.5 H12.5</StreamGeometry>
+
+  <!-- Colours that are easy to see on both a light and a dark background -->
+  <SolidColorBrush x:Key="StartBrush">#2E9E3E</SolidColorBrush>
+  <SolidColorBrush x:Key="StopBrush">#D13B2E</SolidColorBrush>
+  <SolidColorBrush x:Key="FolderBrush">#C98F1B</SolidColorBrush>
+  <SolidColorBrush x:Key="DocumentBrush">#4A86C5</SolidColorBrush>
+
+</ResourceDictionary>

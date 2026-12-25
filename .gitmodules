@@ -1,0 +1,3 @@
+[submodule "lib/fandro2.cli"]
+	path = lib/fandro2.cli
+	url = https://github.com/hooverdirt/fandro2.cli.git

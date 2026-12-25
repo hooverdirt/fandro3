@@ -1,0 +1,49 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- The styles that more than one window uses. -->
+
+  <Style Selector="TextBox, AutoCompleteBox /template/ TextBox">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="AutoCompleteBox">
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- The calendar of a date box. Out of the box it is made for touch screens, and much too large here. -->
+  <Style Selector="Calendar">
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="CalendarDayButton, CalendarButton">
+    <Setter Property="MinWidth" Value="30" />
+    <Setter Property="MinHeight" Value="24" />
+  </Style>
+  <!-- The sizes in the template only give way to a style with a condition, so with the :not(). -->
+  <Style Selector="CalendarItem:not(:hasweeknumbers) /template/ Border > Grid">
+    <Setter Property="MinWidth" Value="224" />
+  </Style>
+  <Style Selector="CalendarItem:not(:hasweeknumbers) /template/ Grid#PART_MonthView, CalendarItem:not(:hasweeknumbers) /template/ Grid#PART_YearView">
+    <Setter Property="MinHeight" Value="194" />
+  </Style>
+
+  <!-- Icons: lines in the colour of the text, unless they have a colour of their own -->
+  <Style Selector="Path.icon">
+    <Setter Property="Stroke" Value="{Binding $self.(TextElement.Foreground)}" />
+    <Setter Property="StrokeThickness" Value="1.2" />
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+  </Style>
+  <Style Selector="Button.tool">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+  <Style Selector="Button.tool:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+  <Style Selector="Button.tool:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+</Styles>

@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Fandro.App.AboutWindow"
+        Title="About Fandro" Icon="/Assets/fandro.ico"
+        SizeToContent="WidthAndHeight" CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+  <StackPanel Margin="24" Spacing="16" MinWidth="320">
+    <StackPanel Orientation="Horizontal" Spacing="16">
+      <Image Source="/Assets/fandro.ico" Width="48" Height="48" VerticalAlignment="Top" />
+      <StackPanel Spacing="4">
+        <TextBlock Text="Fandro" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Name="VersionLabel" />
+        <TextBlock Name="CopyrightLabel" />
+      </StackPanel>
+    </StackPanel>
+    <Button Content="OK" IsDefault="True" IsCancel="True" HorizontalAlignment="Right"
+            MinWidth="80" HorizontalContentAlignment="Center" Click="okButton_Click" />
+  </StackPanel>
+</Window>

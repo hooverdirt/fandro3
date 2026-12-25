@@ -1,0 +1,27 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Fandro.App.App"
+             Name="Fandro"
+             RequestedThemeVariant="Default">
+
+  <!-- Only a Mac shows this: the menu with the name of the app. macOS adds the rest, such as Quit. -->
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="About Fandro" Click="aboutItem_Click" />
+    </NativeMenu>
+  </NativeMenu.Menu>
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact" />
+    <StyleInclude Source="/Styles.axaml" />
+  </Application.Styles>
+
+</Application>

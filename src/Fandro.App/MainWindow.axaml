@@ -1,0 +1,287 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:Fandro.App"
+        xmlns:core="using:Fandro.Core"
+        x:Class="Fandro.App.MainWindow"
+        x:DataType="core:SearchViewModel"
+        Title="Fandro" Icon="/Assets/fandro.ico"
+        Width="1000" Height="680"
+        MinWidth="680" MinHeight="480">
+
+  <!-- On a Mac this menu is at the top of the screen, elsewhere the NativeMenuBar below shows it.
+       On a Mac, Exit and About are in the menu with the name of the app, see App.axaml. -->
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="_File">
+        <NativeMenu>
+          <NativeMenuItem Header="_Clear" Command="{Binding ClearCommand}" />
+          <NativeMenuItemSeparator IsVisible="{OnPlatform True, macOS=False}" />
+          <NativeMenuItem Header="E_xit" Click="exitItem_Click"
+                          IsVisible="{OnPlatform True, macOS=False}" />
+        </NativeMenu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="_Edit">
+        <NativeMenu>
+          <NativeMenuItem Header="Cu_t" Click="cutItem_Click"
+                          Gesture="{OnPlatform Ctrl+X, macOS=Cmd+X}" />
+          <NativeMenuItem Header="_Copy" Click="copyItem_Click"
+                          Gesture="{OnPlatform Ctrl+C, macOS=Cmd+C}" />
+          <NativeMenuItem Header="_Paste" Click="pasteItem_Click"
+                          Gesture="{OnPlatform Ctrl+V, macOS=Cmd+V}" />
+          <NativeMenuItemSeparator />
+          <NativeMenuItem Header="Select _All" Click="selectAllItem_Click"
+                          Gesture="{OnPlatform Ctrl+A, macOS=Cmd+A}" />
+        </NativeMenu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="_Search">
+        <NativeMenu>
+          <NativeMenuItem Header="_Start" Click="startItem_Click" IsEnabled="{Binding CanStart}" />
+          <NativeMenuItem Header="S_top" Command="{Binding StopCommand}" />
+        </NativeMenu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="_Help" IsVisible="{OnPlatform True, macOS=False}">
+        <NativeMenu>
+          <NativeMenuItem Header="_About" Click="aboutItem_Click" />
+        </NativeMenu>
+      </NativeMenuItem>
+    </NativeMenu>
+  </NativeMenu.Menu>
+
+  <Window.Styles>
+    <Style Selector="TableViewCell, TableViewColumnHeader">
+      <Setter Property="Padding" Value="8,2" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="10,0" />
+    </Style>
+
+    <Style Selector="Expander">
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector="Border.separator">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Margin" Value="4,3" />
+      <Setter Property="Background" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+    <NativeMenuBar Grid.Row="0" />
+
+    <!-- Toolbar -->
+    <Border Grid.Row="1" Padding="6,2" BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <StackPanel Orientation="Horizontal" Spacing="2">
+        <Button Classes="tool" ToolTip.Tip="Clear screen" Command="{Binding ClearCommand}">
+          <Panel>
+            <Path Classes="icon" Data="{StaticResource ClearLinesIcon}" />
+            <Path Classes="icon" Data="{StaticResource ClearCrossIcon}"
+                  Stroke="{StaticResource StopBrush}" StrokeThickness="1.6" />
+          </Panel>
+        </Button>
+        <Border Classes="separator" />
+        <Button Classes="tool" ToolTip.Tip="Cut" Click="cutButton_Click">
+          <Path Classes="icon" Data="{StaticResource CutIcon}" />
+        </Button>
+        <Button Classes="tool" ToolTip.Tip="Copy" Click="copyButton_Click">
+          <Path Classes="icon" Data="{StaticResource CopyIcon}" />
+        </Button>
+        <Button Classes="tool" ToolTip.Tip="Paste" Click="pasteButton_Click">
+          <Path Classes="icon" Data="{StaticResource PasteIcon}" />
+        </Button>
+        <Border Classes="separator" />
+        <Button Classes="tool" Name="StartButton" Click="startButton_Click"
+                IsEnabled="{Binding CanStart}"
+                ToolTip.Tip="Start the search. Hold Shift to keep the current results.">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Path Classes="icon" Data="{StaticResource StartIcon}"
+                  Stroke="{x:Null}" Fill="{StaticResource StartBrush}" />
+            <TextBlock Text="Start" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="tool" ToolTip.Tip="Stop the search" Command="{Binding StopCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Path Classes="icon" Data="{StaticResource StopIcon}"
+                  Stroke="{x:Null}" Fill="{StaticResource StopBrush}" />
+            <TextBlock Text="Stop" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="2" ClipToBounds="True">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="190" MinHeight="60" />
+        <RowDefinition Height="5" />
+        <RowDefinition Height="*" MinHeight="60" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <TabControl Grid.Row="0" Padding="0">
+        <TabItem Header="Search">
+          <ScrollViewer>
+            <Grid Name="SearchPanel" Margin="12,10"
+                  ColumnDefinitions="Auto,2*,Auto,3*,Auto" RowDefinitions="Auto,Auto,Auto"
+                  ColumnSpacing="8" RowSpacing="10" KeyDown="searchPanel_KeyDown">
+              <Label Grid.Row="0" Grid.Column="0" VerticalAlignment="Center"
+                     Content="File_mask:" Target="{Binding #MaskBox}" />
+              <TextBox Grid.Row="0" Grid.Column="1" Name="MaskBox" Text="{Binding Mask}" />
+              <Label Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0"
+                     Content="F_olders:" Target="{Binding #FolderBox}" />
+              <app:FolderBox Grid.Row="0" Grid.Column="3" Name="FolderBox" Text="{Binding Folder}"
+                             PlaceholderText="Type, select or drop folders"
+                             ToolTip.Tip="{Binding FolderLines}" DragDrop.AllowDrop="True" />
+              <StackPanel Grid.Row="0" Grid.Column="4" Orientation="Horizontal" Spacing="2">
+                <Button Classes="tool" ToolTip.Tip="Select a folder" Click="browseButton_Click">
+                  <Path Classes="icon" Data="{StaticResource FolderIcon}"
+                        Stroke="{StaticResource FolderBrush}" />
+                </Button>
+                <Button Classes="tool" ToolTip.Tip="Edit the list of folders" Click="folderListButton_Click">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Path Classes="icon" Data="{StaticResource ListIcon}" />
+                    <TextBlock Text="{Binding FolderCount}" IsVisible="{Binding HasSeveralFolders}"
+                               VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="tool" ToolTip.Tip="Recent folders" Click="recentFoldersButton_Click">
+                  <Path Classes="icon" Data="{StaticResource StarIcon}"
+                        Stroke="{StaticResource FolderBrush}" />
+                </Button>
+              </StackPanel>
+
+              <Label Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"
+                     Content="Search fo_r:" Target="{Binding #PatternBox}" />
+              <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Name="PatternBox"
+                       Text="{Binding Pattern}" PlaceholderText="Leave empty to list the files" />
+
+              <GroupBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Header="Search Options"
+                        HorizontalAlignment="Right" Padding="8,0">
+                <GroupBox.HeaderTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" FontSize="13" />
+                  </DataTemplate>
+                </GroupBox.HeaderTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                  <CheckBox Content="Search su_bfolders" IsChecked="{Binding Recursive}" />
+                  <CheckBox Content="_Case sensitive" IsChecked="{Binding CaseSensitive}" />
+                  <CheckBox Content="Hi_dden files" IsChecked="{Binding IncludeHidden}" />
+                </StackPanel>
+              </GroupBox>
+            </Grid>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="{Binding Filters.Title}">
+          <Grid Margin="12,10" RowDefinitions="*,Auto" RowSpacing="8" x:DataType="core:FilterList"
+                DataContext="{Binding Filters}">
+            <ScrollViewer Grid.Row="0" Name="FilterScroller">
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.Styles>
+                  <Style Selector="ComboBox, NumericUpDown, CalendarDatePicker">
+                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                    <Setter Property="VerticalAlignment" Value="Stretch" />
+                    <Setter Property="MinHeight" Value="28" />
+                  </Style>
+                </ItemsControl.Styles>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="core:FilterRow">
+                    <Grid ColumnDefinitions="170,130,250,Auto" ColumnSpacing="8" Margin="0,0,16,6">
+                      <ComboBox Grid.Column="0" ItemsSource="{x:Static core:FilterProperty.All}"
+                                DisplayMemberBinding="{Binding Name, x:DataType=core:FilterProperty}"
+                                SelectedItem="{Binding Property}" />
+                      <ComboBox Grid.Column="1" ItemsSource="{x:Static core:FilterOperator.All}"
+                                DisplayMemberBinding="{Binding Name, x:DataType=core:FilterOperator}"
+                                SelectedItem="{Binding Operator}" />
+                      <CalendarDatePicker Grid.Column="2" IsVisible="{Binding !IsSize}"
+                                          SelectedDate="{Binding Date}" />
+                      <Grid Grid.Column="2" ColumnDefinitions="*,70" ColumnSpacing="8"
+                            IsVisible="{Binding IsSize}">
+                        <!-- only whole numbers, as in Fandro2 -->
+                        <NumericUpDown Grid.Column="0" Minimum="0" Maximum="999999999999" FormatString="0"
+                                       ParsingNumberStyle="AllowLeadingWhite, AllowTrailingWhite, AllowThousands"
+                                       Value="{Binding Size}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{x:Static core:FilterRow.AllUnits}"
+                                  SelectedItem="{Binding Unit}" />
+                      </Grid>
+                      <Button Grid.Column="3" Classes="tool" ToolTip.Tip="Remove this filter"
+                              Command="{Binding $parent[ItemsControl].((core:FilterList)DataContext).RemoveCommand}"
+                              CommandParameter="{Binding}">
+                        <Path Classes="icon" Data="{StaticResource RemoveFilterIcon}"
+                              Stroke="{StaticResource StopBrush}" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="16">
+              <RadioButton Content="M_atch all (AND)" GroupName="Filters" IsChecked="{Binding MatchAll}" />
+              <RadioButton Content="Match an_y (OR)" GroupName="Filters" IsChecked="{Binding !MatchAll}" />
+              <Button Content="Add _Row" Click="addFilterButton_Click" />
+              <Button Content="C_lear All" Command="{Binding ClearCommand}" />
+            </StackPanel>
+          </Grid>
+        </TabItem>
+      </TabControl>
+
+      <GridSplitter Grid.Row="1" ResizeDirection="Rows"
+                    Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+
+      <!-- Results -->
+      <TableView Grid.Row="2" Name="ResultsTable" SelectionMode="Multiple"
+                 ItemsSource="{Binding Results}" KeyDown="resultsTable_KeyDown">
+        <TableView.Columns>
+          <TableViewColumn Header="Filename" Width="210">
+            <TableViewColumn.CellTemplate>
+              <DataTemplate x:DataType="core:SearchResult">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Path Classes="icon" Data="{StaticResource DocumentIcon}"
+                        Stroke="{StaticResource DocumentBrush}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </TableViewColumn.CellTemplate>
+          </TableViewColumn>
+          <TableViewColumn Header="Folder" Width="270" Binding="{Binding Folder}" />
+          <TableViewColumn Header="Position" Width="80" HorizontalContentAlignment="Right"
+                           Binding="{Binding Position, StringFormat=N0}" />
+          <TableViewColumn Header="Size" Width="90" HorizontalContentAlignment="Right"
+                           Binding="{Binding Size, StringFormat=N0}" />
+          <TableViewColumn Header="Date Modified" Width="170" Binding="{Binding Modified, StringFormat=g}" />
+          <TableViewColumn Header="Date Created" Width="170" Binding="{Binding Created, StringFormat=g}" />
+          <TableViewColumn Header="Date Accessed" Width="170" Binding="{Binding Accessed, StringFormat=g}" />
+        </TableView.Columns>
+      </TableView>
+
+      <!-- Problems, only when there are any -->
+      <Expander Grid.Row="3" IsVisible="{Binding Errors.Count}" IsExpanded="True"
+                HorizontalAlignment="Stretch">
+        <Expander.Header>
+          <TextBlock Text="{Binding Errors.Count, StringFormat='Problems: {0}'}" />
+        </Expander.Header>
+        <ListBox ItemsSource="{Binding Errors}" MaxHeight="80" />
+      </Expander>
+    </Grid>
+
+    <!-- Status bar -->
+    <Border Grid.Row="3" Padding="6,2" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <Grid ColumnDefinitions="110,Auto,90,Auto,*">
+        <TextBlock Grid.Column="0" Text="{Binding MatchesText}" HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+        <Border Grid.Column="1" Classes="separator" Height="16" />
+        <TextBlock Grid.Column="2" Text="{Binding ElapsedText}" HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+        <Border Grid.Column="3" Classes="separator" Height="16" />
+        <TextBlock Grid.Column="4" Text="{Binding ActivityText}" Margin="6,0"
+                   TextTrimming="PathSegmentEllipsis" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+  </Grid>
+</Window>
