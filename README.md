@@ -10,6 +10,8 @@ Finds files, and text in files. A desktop app for Windows, macOS and Linux, buil
   match a mask such as `*.cs`.
 - **Filters on date and size,** as many as you like. A file has to match all of them, or any of them.
 - **Results while it searches.** You can stop at any moment, and keep the results of earlier searches.
+- **Do something with what you find.** Open files, show them in Explorer or Finder, sort the results,
+  and export them to a CSV file.
 
 It is tried out on Windows and on a Mac. It should run on Linux too, but nobody uses it there yet.
 

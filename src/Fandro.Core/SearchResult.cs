@@ -21,6 +21,18 @@ public sealed class SearchResult {
     public DateTime Created { get; }
     public DateTime Accessed { get; }
 
+    public SearchResult(
+        string name, string folder, long? position, long size, DateTime modified, DateTime created, DateTime accessed) {
+
+        this.Name = name;
+        this.Folder = folder;
+        this.Position = position;
+        this.Size = size;
+        this.Modified = modified;
+        this.Created = created;
+        this.Accessed = accessed;
+    }
+
     /// <summary>
     /// Reads everything from the file straight away, so the window never has to touch the disk.
     /// </summary>

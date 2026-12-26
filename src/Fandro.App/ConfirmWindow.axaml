@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Fandro.App.ConfirmWindow"
+        Title="Fandro" Icon="/Assets/fandro.ico"
+        SizeToContent="WidthAndHeight" CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+  <StackPanel Margin="24" Spacing="20" MinWidth="280" MaxWidth="460">
+    <TextBlock Name="QuestionLabel" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Name="YesButton" IsDefault="True" MinWidth="80" HorizontalContentAlignment="Center"
+              Click="yesButton_Click" />
+      <Button Content="Cancel" IsCancel="True" MinWidth="80" HorizontalContentAlignment="Center"
+              Click="cancelButton_Click" />
+    </StackPanel>
+  </StackPanel>
+</Window>

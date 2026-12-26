@@ -1,7 +1,5 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -22,6 +20,8 @@ public partial class MainWindow : Window {
 
         DragDrop.AddDragOverHandler(this.FolderBox, this.folderBox_DragOver);
         DragDrop.AddDropHandler(this.FolderBox, this.folderBox_Drop);
+
+        this.prepareResults();
 
         this.AddHandler(GotFocusEvent, this.window_GotFocus, RoutingStrategies.Bubble, true);
         this.AddHandler(PointerReleasedEvent, this.window_PointerReleased, RoutingStrategies.Tunnel, true);
@@ -227,7 +227,7 @@ public partial class MainWindow : Window {
             textBox.Copy();
         }
         else if (this.editTarget == this.ResultsTable) {
-            await this.copyPathsAsync();
+            await this.copyResultsAsync(result => result.FullPath);
         }
     }
 
@@ -241,38 +241,6 @@ public partial class MainWindow : Window {
         }
         else if (this.editTarget == this.ResultsTable) {
             this.ResultsTable.SelectAll();
-        }
-    }
-
-    /// <summary>
-    /// Copies the full paths of the selected files, one on every line.
-    /// </summary>
-    private async Task copyPathsAsync() {
-        if (this.DataContext is not SearchViewModel viewModel || this.Clipboard == null) {
-            return;
-        }
-
-        // in the order of the table, not in the order they were selected
-        HashSet<SearchResult> selected = this.ResultsTable.SelectedItems?.OfType<SearchResult>().ToHashSet() ?? new HashSet<SearchResult>();
-
-        if (selected.Count == 0) {
-            return;
-        }
-
-        try {
-            await this.Clipboard.SetTextAsync(String.Join(
-                Environment.NewLine, viewModel.Results.Where(selected.Contains).Select(result => result.FullPath)));
-        }
-        catch (Exception ex) {
-            viewModel.ReportProblem("Can't copy to the clipboard: " + ex.Message);
-        }
-    }
-
-    private async void resultsTable_KeyDown(object? sender, KeyEventArgs e) {
-        // Ctrl+C, or Cmd+C on a Mac
-        if (Application.Current?.PlatformSettings?.HotkeyConfiguration.Copy.Any(gesture => gesture.Matches(e)) == true) {
-            e.Handled = true;
-            await this.copyPathsAsync();
         }
     }
 

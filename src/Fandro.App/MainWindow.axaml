@@ -14,7 +14,25 @@
     <NativeMenu>
       <NativeMenuItem Header="_File">
         <NativeMenu>
+          <!-- also in the menu of the results; the keys only work there, so they aren't shown here -->
+          <NativeMenuItem Header="_Open" Click="openMenuItem_Click"
+                          IsEnabled="{Binding SelectedCount}" />
+          <NativeMenuItem Header="{OnPlatform 'Open _Folder', macOS='Show in _Finder'}"
+                          Click="showInFolderMenuItem_Click" IsEnabled="{Binding SelectedCount}" />
+          <NativeMenuItem Header="P_roperties" Click="propertiesMenuItem_Click"
+                          IsEnabled="{Binding HasOneSelected}"
+                          IsVisible="{OnPlatform False, Windows=True}" />
+          <NativeMenuItemSeparator />
           <NativeMenuItem Header="_Clear" Command="{Binding ClearCommand}" />
+          <NativeMenuItemSeparator />
+          <NativeMenuItem Header="_Export" IsEnabled="{Binding Results.Count}">
+            <NativeMenu>
+              <NativeMenuItem Header="_CSV File..." Click="exportFileItem_Click"
+                              IsEnabled="{Binding Results.Count}" />
+              <NativeMenuItem Header="C_lipboard" Click="exportClipboardItem_Click"
+                              IsEnabled="{Binding Results.Count}" />
+            </NativeMenu>
+          </NativeMenuItem>
           <NativeMenuItemSeparator IsVisible="{OnPlatform True, macOS=False}" />
           <NativeMenuItem Header="E_xit" Click="exitItem_Click"
                           IsVisible="{OnPlatform True, macOS=False}" />
@@ -31,6 +49,11 @@
           <NativeMenuItemSeparator />
           <NativeMenuItem Header="Select _All" Click="selectAllItem_Click"
                           Gesture="{OnPlatform Ctrl+A, macOS=Cmd+A}" />
+          <NativeMenuItemSeparator />
+          <NativeMenuItem Header="Copy Pat_h" Click="copyPathMenuItem_Click"
+                          IsEnabled="{Binding SelectedCount}" />
+          <NativeMenuItem Header="Copy File _Name" Click="copyNameMenuItem_Click"
+                          IsEnabled="{Binding SelectedCount}" />
         </NativeMenu>
       </NativeMenuItem>
       <NativeMenuItem Header="_Search">
@@ -47,9 +70,30 @@
     </NativeMenu>
   </NativeMenu.Menu>
 
+  <Window.DataTemplates>
+    <DataTemplate x:DataType="app:SortHeader">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <TextBlock Text="{Binding Text}" />
+        <Path Classes="arrow" Data="M0,5 L4,0 L8,5 Z" IsVisible="{Binding IsAscending}" />
+        <Path Classes="arrow" Data="M0,0 L4,5 L8,0 Z" IsVisible="{Binding IsDescending}" />
+      </StackPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
+
   <Window.Styles>
     <Style Selector="TableViewCell, TableViewColumnHeader">
       <Setter Property="Padding" Value="8,2" />
+    </Style>
+    <Style Selector="TableViewColumnHeader">
+      <!-- without a colour, only the letters can be clicked -->
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TableViewColumnHeader:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListLowBrush}" />
+    </Style>
+    <Style Selector="Path.arrow">
+      <Setter Property="Fill" Value="{Binding $self.(TextElement.Foreground)}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TabItem">
       <Setter Property="FontSize" Value="13" />
@@ -234,9 +278,30 @@
 
       <!-- Results -->
       <TableView Grid.Row="2" Name="ResultsTable" SelectionMode="Multiple"
-                 ItemsSource="{Binding Results}" KeyDown="resultsTable_KeyDown">
+                 ItemsSource="{Binding Results}" AutoScrollToSelectedItem="False"
+                 Focusable="True" IsTabStop="False" Tapped="resultsTable_Tapped" DoubleTapped="resultsTable_DoubleTapped">
+        <TableView.ContextFlyout>
+          <MenuFlyout>
+            <MenuItem Header="_Open" FontWeight="SemiBold" InputGesture="Enter" Click="openItem_Click" />
+            <MenuItem Name="ShowInFolderItem" Click="showInFolderItem_Click"
+                      InputGesture="{OnPlatform Ctrl+Enter, macOS=Cmd+Enter}" />
+            <Separator />
+            <MenuItem Header="Copy _Path" Click="copyPathItem_Click"
+                      InputGesture="{OnPlatform Ctrl+C, macOS=Cmd+C}" />
+            <MenuItem Header="Copy File _Name" Click="copyNameItem_Click" />
+            <Separator />
+            <MenuItem Header="Select _All" Click="selectAllResultsItem_Click"
+                      InputGesture="{OnPlatform Ctrl+A, macOS=Cmd+A}" />
+            <Separator Name="PropertiesSeparator" />
+            <MenuItem Name="PropertiesItem" Header="P_roperties" InputGesture="Alt+Enter"
+                      Click="propertiesItem_Click" />
+          </MenuFlyout>
+        </TableView.ContextFlyout>
         <TableView.Columns>
-          <TableViewColumn Header="Filename" Width="210">
+          <TableViewColumn Width="210">
+            <TableViewColumn.Header>
+              <app:SortHeader Text="Filename" Column="Name" />
+            </TableViewColumn.Header>
             <TableViewColumn.CellTemplate>
               <DataTemplate x:DataType="core:SearchResult">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -247,14 +312,38 @@
               </DataTemplate>
             </TableViewColumn.CellTemplate>
           </TableViewColumn>
-          <TableViewColumn Header="Folder" Width="270" Binding="{Binding Folder}" />
-          <TableViewColumn Header="Position" Width="80" HorizontalContentAlignment="Right"
-                           Binding="{Binding Position, StringFormat=N0}" />
-          <TableViewColumn Header="Size" Width="90" HorizontalContentAlignment="Right"
-                           Binding="{Binding Size, StringFormat=N0}" />
-          <TableViewColumn Header="Date Modified" Width="170" Binding="{Binding Modified, StringFormat=g}" />
-          <TableViewColumn Header="Date Created" Width="170" Binding="{Binding Created, StringFormat=g}" />
-          <TableViewColumn Header="Date Accessed" Width="170" Binding="{Binding Accessed, StringFormat=g}" />
+          <TableViewColumn Width="270" Binding="{Binding Folder}">
+            <TableViewColumn.Header>
+              <app:SortHeader Text="Folder" Column="Folder" />
+            </TableViewColumn.Header>
+          </TableViewColumn>
+          <TableViewColumn Width="80" HorizontalContentAlignment="Right"
+                           Binding="{Binding Position, StringFormat=N0}">
+            <TableViewColumn.Header>
+              <app:SortHeader Text="Position" Column="Position" />
+            </TableViewColumn.Header>
+          </TableViewColumn>
+          <TableViewColumn Width="90" HorizontalContentAlignment="Right"
+                           Binding="{Binding Size, StringFormat=N0}">
+            <TableViewColumn.Header>
+              <app:SortHeader Text="Size" Column="Size" />
+            </TableViewColumn.Header>
+          </TableViewColumn>
+          <TableViewColumn Width="170" Binding="{Binding Modified, StringFormat=g}">
+            <TableViewColumn.Header>
+              <app:SortHeader Text="Date Modified" Column="Modified" />
+            </TableViewColumn.Header>
+          </TableViewColumn>
+          <TableViewColumn Width="170" Binding="{Binding Created, StringFormat=g}">
+            <TableViewColumn.Header>
+              <app:SortHeader Text="Date Created" Column="Created" />
+            </TableViewColumn.Header>
+          </TableViewColumn>
+          <TableViewColumn Width="170" Binding="{Binding Accessed, StringFormat=g}">
+            <TableViewColumn.Header>
+              <app:SortHeader Text="Date Accessed" Column="Accessed" />
+            </TableViewColumn.Header>
+          </TableViewColumn>
         </TableView.Columns>
       </TableView>
 

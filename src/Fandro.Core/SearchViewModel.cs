@@ -67,7 +67,18 @@ public sealed partial class SearchViewModel : ObservableObject {
     [ObservableProperty]
     public partial string ActivityText { get; private set; } = "Ready";
 
-    public BatchCollection<SearchResult> Results { get; } = new BatchCollection<SearchResult>();
+    public ResultCollection Results { get; } = new ResultCollection();
+
+    /// <summary>
+    /// How many results are selected. The window keeps this up to date, for the menu.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOneSelected))]
+    public partial int SelectedCount { get; set; } = 0;
+
+    public bool HasOneSelected {
+        get { return this.SelectedCount == 1; }
+    }
 
     public BatchCollection<string> Errors { get; } = new BatchCollection<string>();
 
@@ -187,6 +198,7 @@ public sealed partial class SearchViewModel : ObservableObject {
         this.Filters.ClearCommand.Execute(null);
 
         this.Results.Clear();
+        this.Results.ClearSorting();
         this.Errors.Clear();
         this.MatchesText = String.Empty;
         this.ElapsedText = String.Empty;
